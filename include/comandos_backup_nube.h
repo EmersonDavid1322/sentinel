@@ -1,4 +1,7 @@
 #pragma once
 #include "config.h"
+#include "backup_nube_subida.h"
 
-void mostrarListadoComando(const ConfigBackupNube& config);
+std::string mostrarListadoComando(const ConfigBackupNube& config);
+
+std::string mensajeResultadoBackupNube(const ResultadoBackupNube& resultado);

@@ -13,7 +13,7 @@ enum class ResultadoVerificacionRecursos {
     FORZADO
 };
 
-//Resultado de la copias de los archivos junto con la ruta del backup, confirmando con un bool si hubo errores o no
+//Resultado de la copia de los archivos junto con la ruta del backup, confirmando con un bool si hubo errores o no
 struct ResultadoCopiaBackup {
     bool completado;
     std::filesystem::path ruta_backup;
@@ -28,7 +28,7 @@ enum class ResultadoBackupEnum {
     FALLIDO
 };
 
-//Estruct para agrupar el resultado del backup junto la causa si esta es necesaria
+//Estruct para agrupar el resultado del backup junto a la causa si esta es necesaria
 struct ResultadoHacerBackup {
     ResultadoBackupEnum resultado_backup;
     std::optional<CausaBackup> causa;

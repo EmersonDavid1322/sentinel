@@ -1,7 +1,6 @@
 #include "descompresion.h"
 #include <archive.h>
 #include <archive_entry.h>
-
 #include "errores.h"
 #include "logger.h"
 
@@ -39,7 +38,7 @@ bool comprobar_archivo_comprimido(const std::string& archivo) {
 }
 
 void extraer_archivo(const char* ruta_archivo, const std::string& destino) {
-    // a=lector ext=extractor o escritor entry=contiene la información del archivo r=Da los resultado de operaciones
+    // a=lector ext.=extractor o escritor entry=contiene la información del archivo r=Da el resultado de operaciones
     //Inicializara variables
     struct archive* a = archive_read_new();
     struct archive* ext = archive_write_disk_new();

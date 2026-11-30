@@ -167,7 +167,7 @@ bool ejecutarBackup(const ConfigBackup& configBackup){
 
 ResultadoHacerBackup hacerBackup(const ConfigBackup& config_backup, const ConfigMonitor& config_monitor){
     std::lock_guard<std::mutex> lock(mutex_subir_archivos_local);
-    CorriendoBackupLocal estado_backup;
+    CambiarEstadoBandera estado_backup(corriendo_backup_local);
     try{
         limpiarLog();
         comprobarCarpetasBackup(config_backup.carpetas);
@@ -180,25 +180,25 @@ ResultadoHacerBackup hacerBackup(const ConfigBackup& config_backup, const Config
             enviarNotificación("Backup", "Continuando con el backup_local a pesar de recursos elevados (forzar_backup activo)", "WARNING");
         }
         else if (resultado == ResultadoVerificacionRecursos::CANCELADO_CPU) {
-            logInfo("Se cancelo el backup_local 'Se regitro un uso elevado del cpu'", "sentinel.log");
-            enviarNotificación("Backup","Se cancelo el backup_local luego de varios intentos  'Se regitro un uso elevado del cpu'", "WARNING");
+            logInfo("Se cancelo el backup_local 'Se registro un uso elevado del cpu'", "sentinel.log");
+            enviarNotificación("Backup","Se cancelo el backup_local luego de varios intentos  'Se registro un uso elevado del cpu'", "WARNING");
             return {ResultadoBackupEnum::CANCELADO_CPU, std::nullopt};
         }else if (resultado == ResultadoVerificacionRecursos::CANCELADO_DISCO) {
-            logInfo("Se cancelo el backup_local 'Se regitro espacio elevado en el disco'", "sentinel.log");
-            enviarNotificación("Backup","Se cancelo el backup_local 'Se regitro espacio elevado en el disco'", "WARNING");
+            logInfo("Se cancelo el backup_local 'Se registro espacio elevado en el disco'", "sentinel.log");
+            enviarNotificación("Backup","Se cancelo el backup_local 'Se registro espacio elevado en el disco'", "WARNING");
             return {ResultadoBackupEnum::CANCELADO_DISCO, std::nullopt};
         }
         else {
             logInfo("Se inicio correctamente el backup_local", "sentinel.log");
         }
 
-        //Pendiente hacer que la funcion ademas del bool, devuelva el error la cusa dada por la función interior
+        //Pendiente hacer que la funcion además del bool, devuelva el error la cusa dada por la función interior
         if (!ejecutarBackup(config_backup)) {
             return {ResultadoBackupEnum::COMPLETADO_CON_ERRORES, std::nullopt};
         }
 
-        logInfo("Se realizo un bakup revise 'backups.log' Destino: " + config_backup.destino, "sentinel.log");
-        enviarNotificación("Backup", "Se completo el bakup revise 'backups.log': " + config_backup.destino, "INFO");
+        logInfo("Se realizo un backup revise 'backups.log' Destino: " + config_backup.destino, "sentinel.log");
+        enviarNotificación("Backup", "Se completo el backup revise 'backups.log': " + config_backup.destino, "INFO");
 
     }
     catch(const ErrorBackup& e){
@@ -209,7 +209,7 @@ ResultadoHacerBackup hacerBackup(const ConfigBackup& config_backup, const Config
 
     catch(const DaemonError& e){
         logError("Error en backup_local - " + std::string(e.what()), "sentinel.log");
-        enviarNotificación("Error Deamon-backup_local", "Ocurrio un error en el intento de backup: " + std::string(e.what()), "ERROR");
+        enviarNotificación("Error Daemon-backup_local", "Ocurrio un error en el intento de backup: " + std::string(e.what()), "ERROR");
         return {ResultadoBackupEnum::FALLIDO, std::nullopt};
     }
     return {ResultadoBackupEnum::EXITO, std::nullopt};

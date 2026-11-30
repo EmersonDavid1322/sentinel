@@ -19,7 +19,7 @@ namespace fs = std::filesystem;
 
 int main() {
     curl_global_init(CURL_GLOBAL_ALL);
-    verficarEntornoGrafico();
+    verificarEntornoGrafico();
 
     if (hayEntornoGrafico) {
         notify_init("Sentinel");
@@ -44,7 +44,7 @@ int main() {
 
         std::thread hilo_comandos(loopComandos, std::ref(config_compartida));
 
-        //sentienl
+        //sentinel
         std::thread  hilo_backup(loopBackup, std::ref(config_compartida));
 
         std::thread hilo_backupNube(loopBackupNube ,std::ref(config_compartida));

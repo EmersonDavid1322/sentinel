@@ -178,9 +178,9 @@ void subirArchivoStreaming(const std::string& ruta, const std::string& rutaRemot
     }
 }
 
-void ejecutarBackupNube(const ConfigBackupNube& config) {
+ResultadoBackupNube ejecutarBackupNube(const ConfigBackupNube& config) {
     std::lock_guard<std::mutex> lock(mutex_subir_archivos);
-    corriendo_backup_nube = true;
+    CambiarEstadoBandera estado_backup_nube(corriendo_backup_nube);
     bool hubo_errores = false;
 
     try {
@@ -188,16 +188,14 @@ void ejecutarBackupNube(const ConfigBackupNube& config) {
         comprobarCarpetasBackup(config.carpetas);
     }catch (const ErrorBackup& e) {
         logError("Ocurrio un error al iniciar el backup: " + std::string(e.what()), "sentinel.log");
-        corriendo_backup_nube = false;
-        return;
+        return{ResultadoBackupNubeEnum::FALLIDO, e.causa};
     }catch (const DaemonError& e) {
         logError("Ocurrio un error inesperado al iniciar el backup: " + std::string(e.what()), "sentinel.log");
-        corriendo_backup_nube = false;
-        return;
+        return{ResultadoBackupNubeEnum::FALLIDO, std::nullopt};
     }
 
-    logInfo("Se incio el backup a la nube", "sentinel.log");
-    logInfo("Se incio el backup a la nube Destino: " + config.carpeta_remota, "backups.log");
+    logInfo("Se inicio el backup a la nube", "sentinel.log");
+    logInfo("Se inicio el backup a la nube Destino: " + config.carpeta_remota, "backups.log");
     std::string token = config.token;
 
     if (config.crear_carpeta_backup_nube) {
@@ -301,9 +299,6 @@ void ejecutarBackupNube(const ConfigBackupNube& config) {
         hubo_errores = true;
     }
 
-    //desactivar global de backup nube
-    corriendo_backup_nube = false;
-
     if (!hubo_errores) {
         logInfo("Se completo el backup a DropBox de forma correcta", "sentinel.log");
         logInfo("Se completo el backup a DropBox de forma correcta", "backups.log");
@@ -316,4 +311,8 @@ void ejecutarBackupNube(const ConfigBackupNube& config) {
         enviarNotificación("Backup Nube",
                     "Se completo el backup a DropBox, hubo problemas con algunos archivos, por favor revise 'backups.log' para mas información", "WARNING");
     }
+    if (hubo_errores) {
+        return {ResultadoBackupNubeEnum::COMPLETADO_CON_ERRORES, std::nullopt};
+    }
+    return {ResultadoBackupNubeEnum::EXITO, std::nullopt};
 }
